@@ -20,7 +20,7 @@ public:
     }
 };
 int main(){
-    Car c("BMW")
+    Car c("BMW");
     c.speed_up(30);
     c.show();
     c.speed_up(20);

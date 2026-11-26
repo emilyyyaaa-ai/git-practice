@@ -4,11 +4,14 @@ def fee(x,t,p,q):
     else:
         return t * p + (x - t) * q
 
-date = list(map(int,input().split()))
-n,t1,t2,q1.q2 = 
+data = list(map(int,input().split()))
+n = data[0]
+t1, p1, q1 = data[1], data[2], data[3]
+t2, p2, q2 = data[4], data[5], data[6]
+
 
 total = 0
-c2 = 0
+cnt2 = 0
 
 
 
@@ -18,8 +21,9 @@ for i in range(1,n + 1):
     f1 = fee(x,t1,p1,q1)
     f2 = fee(x,t2,p2,q2)
     if f1 > f2:
-        choose = 1
-        total += f1
+        choose = 2
+        cost = f2
+    elif
     else:
         choose = 2
         total += f2
