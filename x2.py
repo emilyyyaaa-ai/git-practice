@@ -1,4 +1,6 @@
-list = []
+c = [int(input()) for _ in range (5)]
+print(c)
 
-i = int(input()) in range (5)
-list.append(i)
+
+C = [int(input(f'请输入第{i + 1}个数')) for i in range(5)]
+print(c)

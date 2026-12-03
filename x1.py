@@ -8,7 +8,4 @@ print(b)
 c = [int(input()) for _ in range (5)]
 print(c)
 
-list = []
 
-i = int(input()) in range (5)
-list.append(i)
