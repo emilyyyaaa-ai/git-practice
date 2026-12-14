@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 简单凯撒加密 · 可视化工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e6f0f5 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 32px;
+            box-shadow: 0 25px 40px -12px rgba(0, 20, 30, 0.35), 0 2px 8px rgba(0,0,0,0.05);
+            padding: 32px 28px;
+            max-width: 720px;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #0a2e3b;
+            margin-top: 0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 span {
+            font-size: 2rem;
+        }
+        .subhead {
+            color: #3b5f6e;
+            margin-bottom: 28px;
+            font-size: 1rem;
+            border-left: 4px solid #58b9da;
+            padding-left: 16px;
+            background: rgba(88, 185, 218, 0.08);
+            border-radius: 0 12px 12px 0;
+            line-height: 1.4;
+            padding: 10px 16px;
+        }
+        .subhead kbd {
+            background: #1f4a5c;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.85rem;
+            font-family: monospace;
+        }
+        .input-group {
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            color: #1a4b5e;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+        textarea, .shift-box {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 1.05rem;
+            border-radius: 24px;
+            border: 2px solid #cbdde6;
+            background: #ffffffd9;
+            transition: 0.2s;
+            outline: none;
+            resize: vertical;
+            font-family: 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
+            line-height: 1.5;
+        }
+        textarea:focus, .shift-box:focus {
+            border-color: #58b9da;
+            box-shadow: 0 0 0 4px rgba(88, 185, 218, 0.25);
+            background: #ffffff;
+        }
+        .row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .row .col {
+            flex: 1;
+            min-width: 140px;
+        }
+        .shift-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #eaf3f8;
+            padding: 8px 16px 8px 20px;
+            border-radius: 40px;
+            border: 1px solid #b8d4e0;
+        }
+        .shift-wrapper label {
+            margin-bottom: 0;
+            font-weight: 600;
+            color: #0e3e50;
+            white-space: nowrap;
+        }
+        .shift-input {
+            width: 80px;
+            text-align: center;
+            background: white;
+            border: 2px solid #b0cddb;
+            border-radius: 30px;
+            padding: 10px 6px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0e3e50;
+            outline: none;
+            transition: 0.15s;
+        }
+        .shift-input:focus {
+            border-color: #58b9da;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 16px 0 22px;
+        }
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            color: #154c62;
+            box-shadow: 0 6px 12px -6px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            flex: 1 0 auto;
+        }
+        .btn-primary {
+            background: #1e6d8f;
+            color: white;
+            box-shadow: 0 12px 18px -8px #1e6d8f70;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #155b78;
+            transform: scale(1.01);
+        }
+        .btn-secondary {
+            background: #dfeef5;
+            color: #124257;
+            border: 1px solid #b7d2e0;
+        }
+        .btn-secondary:hover {
+            background: #d0e4ee;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .output-area {
+            background: #0b262f;
+            border-radius: 24px;
+            padding: 18px 22px;
+            margin-top: 8px;
+            border: 1px solid #2d5c6e;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .output-label {
+            color: #b1d7e6;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        #outputText {
+            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            word-break: break-word;
+            white-space: pre-wrap;
+            color: #dcf2fa;
+            min-height: 3rem;
+            padding: 6px 0;
+            line-height: 1.5;
+        }
+        .badge {
+            background: #1b4b5e;
+            color: #b0e0f0;
+            border-radius: 30px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 28px;
+            color: #4b6f7e;
+            font-size: 0.8rem;
+            border-top: 1px solid #c6dae5;
+            padding-top: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        <span>🏛️</span> 凯撒加密
+    </h1>
+    <div class="subhead">
+        <kbd>Julius Caesar</kbd> · 移位密码 · 简单易用 · 支持大小写字母
+    </div>
+
+    <!-- 输入区 -->
+    <div class="input-group">
+        <label for="inputText">📝 输入文本</label>
+        <textarea id="inputText" rows="3" placeholder="例如：Hello, World! 或 VENI VIDI VICI">Hello, World!</textarea>
+    </div>
+
+    <!-- 移位控制 + 按钮 -->
+    <div class="row" style="justify-content: space-between;">
+        <div class="shift-wrapper">
+            <label for="shiftInput">🔧 移位</label>
+            <input type="number" id="shiftInput" class="shift-input" value="3" min="-25" max="25" step="1">
+            <span class="badge" id="shiftBadge">+3</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" id="encryptBtn">🔒 加密</button>
+            <button class="btn btn-secondary" id="decryptBtn">🔓 解密</button>
+        </div>
+    </div>
+
+    <!-- 输出区 -->
+    <div class="output-area">
+        <div class="output-label">📤 结果</div>
+        <div id="outputText">KHOOR, ZRUOG!</div>
+    </div>
+
+    <!-- 辅助按钮 -->
+    <div class="btn-group" style="margin-top: 18px;">
+        <button class="btn btn-secondary" id="copyBtn" style="flex: 1;">📋 复制结果</button>
+        <button class="btn btn-secondary" id="clearBtn" style="flex: 0.5;">🗑️ 清空</button>
+    </div>
+
+    <div class="footer-note">
+        ⚡ 凯撒加密：将每个字母按字母表向前/向后移动固定位数。非字母字符保持不变。
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM 元素
+        const inputText = document.getElementById('inputText');
+        const shiftInput = document.getElementById('shiftInput');
+        const shiftBadge = document.getElementById('shiftBadge');
+        const outputText = document.getElementById('outputText');
+        const encryptBtn = document.getElementById('encryptBtn');
+        const decryptBtn = document.getElementById('decryptBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // 工具：更新移位 badge（显示+3 / -2）
+        function updateShiftBadge() {
+            let val = parseInt(shiftInput.value, 10);
+            if (isNaN(val)) val = 0;
+            // 限制在 -25..25 范围内（视觉效果，但允许输入超出，核心函数会处理）
+            val = Math.min(25, Math.max(-25, val));
+            shiftInput.value = val;
+            shiftBadge.textContent = (val >= 0 ? '+' : '') + val;
+        }
+
+        // 核心凯撒加密函数 (只处理英文字母)
+        function caesarCipher(str, shift) {
+            // 确保shift是整数
+            shift = parseInt(shift, 10) || 0;
+            // 将shift归一化到 0..25 范围，便于计算（但保留方向）
+            // 对于负数，我们也可以处理，因为取模运算会自然处理。但为了清晰，使用 ((shift % 26) + 26) % 26 得到0-25的正向偏移
+            // 注意：加密时正向偏移，解密时可以用负的shift或者用26-shift。
+            // 但为了可读性，使用更直观的方法：遍历字符，根据shift加减。
+            // 这里保留原始shift的正负，但为了逻辑统一，也可以使用取模。
+            // 方法：对于大写字母: (charCode - 65 + shift) % 26 + 65  但如果shift为负数且和小于65?
+            // 用模运算处理: ((charCode - 65 + shift) % 26 + 26) % 26 + 65 保证结果在0-25
+            // 小写同理。
+            const shiftMod = ((shift % 26) + 26) % 26; // 0..25, 用于正向偏移。但解密时需要负数，所以我们也可以用原始shift结合符号处理。
+            // 但为了明确区分加密与解密，这个函数接收任意整数shift，正数=向后(加密)，负数=向前(解密)
+            // 加密：字母索引 + shift。解密：字母索引 - shift 或者传入负shift。
+            // 因此直接使用原始shift，并保证索引计算后取模。
+            return str.split('').map(char => {
+                const code = char.charCodeAt(0);
+                // 大写字母 A-Z (65-90)
+                if (code >= 65 && code <= 90) {
+                    // 计算新索引: (code - 65 + shift) 再取模26，保证正值
+                    let newCode = ((code - 65 + shift) % 26 + 26) % 26 + 65;
+                    return String.fromCharCode(newCode);
+                }
+                // 小写字母 a-z (97-122)
+                if (code >= 97 && code <= 122) {
+                    let newCode = ((code - 97 + shift) % 26 + 26) % 26 + 97;
+                    return String.fromCharCode(newCode);
+                }
+                // 其他字符原样返回
+                return char;
+            }).join('');
+        }
+
+        // 更新输出 (加密)
+        function performEncrypt() {
+            let text = inputText.value;
+            let shift = parseInt(shiftInput.value, 10);
+            if (isNaN(shift)) shift = 0;
+            // 加密直接使用 shift
+            const result = caesarCipher(text, shift);
+            outputText.textContent = result;
+        }
+
+        // 解密 (使用负的shift)
+        function performDecrypt() {
+            let text = inputText.value;
+            let shift = parseInt(shiftInput.value, 10);
+            if (isNaN(shift)) shift = 0;
+            // 解密使用 -shift
+            const result = caesarCipher(text, -shift);
+            outputText.textContent = result;
+        }
+
+        // 处理输入框变化，更新badge，同时可选自动更新输出？不自动，保持按钮触发。
+        function handleShiftChange() {
+            updateShiftBadge();
+        }
+
+        // 复制结果
+        function copyResult() {
+            const text = outputText.textContent;
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                // 简单反馈
+                const original = copyBtn.textContent;
+                copyBtn.textContent = '✅ 已复制!';
+                setTimeout(() => {
+                    copyBtn.textContent = original;
+                }, 1500);
+            }).catch(() => {
+                // fallback
+                alert('复制失败，请手动选择复制');
+            });
+        }
+
+        // 清空输入和输出
+        function clearAll() {
+            inputText.value = '';
+            outputText.textContent = '';
+            shiftInput.value = '3';
+            updateShiftBadge();
+            inputText.focus();
+        }
+
+        // 初始化事件监听
+        function init() {
+            // 初始更新badge和输出 (使用默认值3加密)
+            updateShiftBadge();
+            // 初始根据输入默认值加密
+            performEncrypt();
+
+            // shift变化时更新badge (但不需要自动加密)
+            shiftInput.addEventListener('input', handleShiftChange);
+            shiftInput.addEventListener('change', handleShiftChange);
+            // 限制输入范围提醒，但允许手动输入负数
+            shiftInput.addEventListener('blur', function() {
+                let val = parseInt(shiftInput.value, 10);
+                if (isNaN(val)) val = 0;
+                // 虽然范围-25~25已够，但用户可能输入更大，不强制截断，只更新badge。
+                // 但为了显示合理，如果绝对值>25，仍然显示数值，但加密时mod 26效果一样。
+                // 为了体验，不强制拦截
+                shiftInput.value = val;
+                shiftBadge.textContent = (val >= 0 ? '+' : '') + val;
+            });
+
+            // 加密按钮
+            encryptBtn.addEventListener('click', performEncrypt);
+            // 解密按钮
+            decryptBtn.addEventListener('click', performDecrypt);
+            // 复制按钮
+            copyBtn.addEventListener('click', copyResult);
+            // 清空按钮
+            clearBtn.addEventListener('click', clearAll);
+        }
+
+        // 启动
+        init();
+    })();
+</script>
+</body>
+</html>

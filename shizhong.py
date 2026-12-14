@@ -16,7 +16,7 @@ class Clock:
         self.sec = second
 
     def run(self):
-        """走字"""
+        
         self.sec += 1
         if self.sec == 60:
             self.sec = 0
@@ -28,7 +28,7 @@ class Clock:
                     self.hour = 0
 
     def show(self):
-        """显示时间"""
+        
         return f'{self.hour:0>2d}:{self.min:0>2d}:{self.sec:0>2d}'
 
 
